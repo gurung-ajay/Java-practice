@@ -1,7 +1,7 @@
 import java.sql.*;
 
 public class Main {
-    public static void main(String[] args) throws SQLException {
+    public static void main(String[] args) {
         /*
          import package
          load and register
@@ -16,15 +16,26 @@ public class Main {
         String uname = "postgres";
         String pass = "password";
         String sql = "select sname from student where sid=1";
-        // Class.forName("org.postgresql.Dpostriver");
-        Connection con = DriverManager.getConnection(url, uname, pass);
-        System.out.println("Connection established");
-        Statement st = con.createStatement();
-        ResultSet rs = st.executeQuery(sql);
-        rs.next();
-        String name = rs.getString("sname");
-        System.out.println("Name of a student is " + name);
-        con.close();
+
+        try (Connection con = DriverManager.getConnection(url, uname, pass)) {
+            System.out.println("Connection established");
+
+            try (Statement st = con.createStatement();
+                 ResultSet rs = st.executeQuery(sql)) {
+
+                if (rs.next()) {
+                    String name = rs.getString("sname");
+                    System.out.println("Name of a student is " + name);
+                } else {
+                    System.out.println("No student found with sid=1");
+                }
+            } catch (SQLException e) {
+                System.err.println("Failed to execute query: " + e.getMessage());
+            }
+        } catch (SQLException e) {
+            System.err.println("Failed to connect to database: " + e.getMessage());
+        }
+
         System.out.println("Connection closed");
     }
 }
